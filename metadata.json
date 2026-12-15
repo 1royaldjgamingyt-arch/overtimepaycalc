@@ -1,0 +1,6 @@
+{
+  "name": "OvertimePayCalc",
+  "description": "Free Overtime Pay Calculator USA for hourly employees. Calculate weekly overtime pay, time and a half wages, biweekly earnings, and gross annual income.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

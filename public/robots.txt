@@ -1,0 +1,6 @@
+# OvertimePayCalc robots.txt
+# The placeholder domain below is automatically replaced with VITE_SITE_URL at build time.
+User-agent: *
+Allow: /
+
+Sitemap: https://YOUR-DOMAIN.example/sitemap.xml
