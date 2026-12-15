@@ -27,6 +27,7 @@ interface CalculatorSectionProps {
   onChange: (next: CalculatorInputs) => void;
   onReset: () => void;
   onDownloadPdf: () => void;
+  onCopyResults?: () => void;
   activePresetNotice: string | null;
 }
 
@@ -48,6 +49,7 @@ export function CalculatorSection({
   onChange,
   onReset,
   onDownloadPdf,
+  onCopyResults,
   activePresetNotice,
 }: CalculatorSectionProps) {
   const [copied, setCopied] = useState(false);
@@ -86,6 +88,7 @@ export function CalculatorSection({
         document.body.removeChild(textarea);
       }
       setCopied(true);
+      onCopyResults?.();
       window.setTimeout(() => setCopied(false), 2400);
     } catch {
       // Fallback copy
@@ -98,6 +101,7 @@ export function CalculatorSection({
       document.execCommand('copy');
       document.body.removeChild(textarea);
       setCopied(true);
+      onCopyResults?.();
       window.setTimeout(() => setCopied(false), 2400);
     }
   };

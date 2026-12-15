@@ -3,6 +3,7 @@ import { CalculatorSection } from './components/CalculatorSection';
 import { Header } from './components/Header';
 import { CalculatorInputs, DEFAULT_INPUTS } from './types/calculator';
 import { AppRoute, ROUTE_META, normalizeRoute, resolveSiteUrl } from './types/routes';
+import { trackCalculatorEvent, trackPageView } from './utils/analytics';
 import { calculateOvertimePay } from './utils/calculations';
 
 // Code-split below-the-fold home sections & secondary pages to keep initial JS minimal
@@ -125,6 +126,9 @@ export default function App() {
   const [inputs, setInputs] = useState<CalculatorInputs>(DEFAULT_INPUTS);
   const [activePresetNotice, setActivePresetNotice] = useState<string | null>(null);
   const isExportingRef = useRef(false);
+  const hasTrackedUsedRef = useRef(false);
+  const hasUserInteractedRef = useRef(false);
+  const calcDebounceRef = useRef<number | null>(null);
 
   const result = useMemo(() => calculateOvertimePay(inputs), [inputs]);
 
@@ -137,7 +141,7 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  // Sync per-page SEO title, meta description, robots, canonical, OG/Twitter, and JSON-LD
+  // Sync per-page SEO metadata, canonical URL, JSON-LD, and track GA4 page_view
   useEffect(() => {
     const meta = ROUTE_META[route];
     document.title = meta.title;
@@ -179,7 +183,46 @@ export default function App() {
     }
 
     updateStructuredData(siteUrl, route);
+
+    // Track SPA page view in GA4 (deduplicated per route)
+    const trackedPath =
+      route === '/404' && typeof window !== 'undefined'
+        ? window.location.pathname || '/404'
+        : route;
+    trackPageView(trackedPath, meta.title);
   }, [route]);
+
+  // Debounced anonymous calculation_completed tracking after user interaction
+  useEffect(() => {
+    if (!hasUserInteractedRef.current || !result.isValid) {
+      return;
+    }
+
+    if (calcDebounceRef.current !== null) {
+      window.clearTimeout(calcDebounceRef.current);
+    }
+
+    calcDebounceRef.current = window.setTimeout(() => {
+      trackCalculatorEvent('calculation_completed', {
+        pay_frequency: inputs.payFrequency,
+        multiplier_mode: inputs.multiplierMode,
+      });
+    }, 900);
+
+    return () => {
+      if (calcDebounceRef.current !== null) {
+        window.clearTimeout(calcDebounceRef.current);
+      }
+    };
+  }, [
+    inputs.hourlyPay,
+    inputs.regularHours,
+    inputs.overtimeHours,
+    inputs.multiplierMode,
+    inputs.customMultiplier,
+    inputs.payFrequency,
+    result.isValid,
+  ]);
 
   const handleNavigate = useCallback(
     (nextRoute: AppRoute, hash?: string) => {
@@ -216,29 +259,77 @@ export default function App() {
   );
 
   const handleInputsChange = useCallback((next: CalculatorInputs) => {
+    hasUserInteractedRef.current = true;
+    if (!hasTrackedUsedRef.current) {
+      hasTrackedUsedRef.current = true;
+      trackCalculatorEvent('calculator_used', {
+        entry_source: 'manual_input',
+        pay_frequency: next.payFrequency,
+        multiplier_mode: next.multiplierMode,
+      });
+    }
     setInputs(next);
     setActivePresetNotice(null);
   }, []);
 
   const handleReset = useCallback(() => {
+    hasUserInteractedRef.current = false;
+    hasTrackedUsedRef.current = false;
+    if (calcDebounceRef.current !== null) {
+      window.clearTimeout(calcDebounceRef.current);
+      calcDebounceRef.current = null;
+    }
     setInputs(DEFAULT_INPUTS);
     setActivePresetNotice(null);
+    trackCalculatorEvent('calculator_reset');
   }, []);
 
+  const handleCopyResults = useCallback(() => {
+    trackCalculatorEvent('results_copied', {
+      pay_frequency: inputs.payFrequency,
+      multiplier_mode: inputs.multiplierMode,
+    });
+  }, [inputs.payFrequency, inputs.multiplierMode]);
+
   // Dynamically load jsPDF only when requested and guard against rapid duplicate clicks
-  const handleDownloadPdf = useCallback(async () => {
-    if (!result.isValid || isExportingRef.current) return;
-    isExportingRef.current = true;
-    try {
-      const { exportCalculationToPDF } = await import('./utils/pdfExport');
-      exportCalculationToPDF(result, inputs.payFrequency);
-    } finally {
-      isExportingRef.current = false;
-    }
-  }, [result, inputs.payFrequency]);
+  const handleDownloadPdf = useCallback(
+    async (source: 'header' | 'calculator' = 'calculator') => {
+      if (!result.isValid || isExportingRef.current) return;
+      isExportingRef.current = true;
+      try {
+        const { exportCalculationToPDF } = await import('./utils/pdfExport');
+        exportCalculationToPDF(result, inputs.payFrequency);
+        trackCalculatorEvent('pdf_downloaded', {
+          pay_frequency: inputs.payFrequency,
+          multiplier_mode: inputs.multiplierMode,
+          trigger_location: source,
+        });
+      } finally {
+        isExportingRef.current = false;
+      }
+    },
+    [result, inputs.payFrequency, inputs.multiplierMode],
+  );
+
+  const handleHeaderDownloadPdf = useCallback(() => {
+    void handleDownloadPdf('header');
+  }, [handleDownloadPdf]);
+
+  const handleCalculatorDownloadPdf = useCallback(() => {
+    void handleDownloadPdf('calculator');
+  }, [handleDownloadPdf]);
 
   const handleLoadScenario = useCallback(
     (scenarioInputs: CalculatorInputs, notice: string) => {
+      hasUserInteractedRef.current = true;
+      if (!hasTrackedUsedRef.current) {
+        hasTrackedUsedRef.current = true;
+      }
+      trackCalculatorEvent('calculator_used', {
+        entry_source: 'sample_scenario',
+        pay_frequency: scenarioInputs.payFrequency,
+        multiplier_mode: scenarioInputs.multiplierMode,
+      });
       setInputs(scenarioInputs);
       setActivePresetNotice(notice);
       const calculatorEl = document.getElementById('calculator');
@@ -262,7 +353,7 @@ export default function App() {
       <Header
         currentRoute={route}
         onNavigate={handleNavigate}
-        onDownloadPdf={handleDownloadPdf}
+        onDownloadPdf={handleHeaderDownloadPdf}
         canExport={result.isValid}
       />
 
@@ -274,7 +365,8 @@ export default function App() {
               result={result}
               onChange={handleInputsChange}
               onReset={handleReset}
-              onDownloadPdf={handleDownloadPdf}
+              onDownloadPdf={handleCalculatorDownloadPdf}
+              onCopyResults={handleCopyResults}
               activePresetNotice={activePresetNotice}
             />
 

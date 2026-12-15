@@ -50,18 +50,21 @@ function PrivacyPolicyPageComponent({ onNavigate }: PageProps) {
           id="priv-cookies"
           className="font-display text-xl font-bold tracking-tight text-navy-900 sm:text-2xl"
         >
-          2. Cookies and Tracking Technologies
+          2. Cookies and Analytics
         </h2>
         <p className="text-base leading-relaxed text-slate-600">
-          OvertimePayCalc does <strong className="font-semibold text-navy-900">not</strong>{' '}
-          currently run third-party web analytics or behavioral tracking scripts, and does not
-          require cookies to perform overtime pay calculations.
+          OvertimePayCalc uses <strong className="font-semibold text-navy-900">Google Analytics 4</strong>{' '}
+          to measure aggregate page views, site navigation, and anonymous calculator feature usage
+          (such as resetting the calculator, copying results, or downloading a PDF summary). We do{' '}
+          <strong className="font-semibold text-navy-900">not</strong> transmit your hourly pay
+          rates, hours worked, dollar estimates, name, email address, or other personal information
+          to Google Analytics.
         </p>
         <p className="text-base leading-relaxed text-slate-600">
-          If analytics or advertising services are configured and activated in the future, cookies
-          or similar browser storage technologies may be used to measure aggregate traffic or
-          deliver relevant advertisements, and this Privacy Policy will be updated accordingly. You
-          can disable or delete cookies at any time through your web browser settings.
+          Google Analytics may set first-party analytics cookies to distinguish aggregate sessions.
+          You can disable or delete cookies at any time through your web browser settings or use
+          the official Google Analytics Opt-out Browser Add-on. Overtime pay calculations continue
+          to work locally in your browser even if cookies are blocked.
         </p>
       </section>
 

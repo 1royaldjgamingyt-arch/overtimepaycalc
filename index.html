@@ -15,6 +15,23 @@
     />
     <meta name="theme-color" content="#0B1F3A" />
 
+    <!-- Google tag (gtag.js) - Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-NRMWQ8FVWD"></script>
+    <script>
+      if (!window.__gaInitialized) {
+        window.__gaInitialized = true;
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          window.dataLayer.push(arguments);
+        }
+        window.gtag = gtag;
+        gtag('js', new Date());
+        gtag('config', 'G-NRMWQ8FVWD', {
+          send_page_view: false,
+        });
+      }
+    </script>
+
     <!-- Branding: Favicon, Web App Icons, and Manifest -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
