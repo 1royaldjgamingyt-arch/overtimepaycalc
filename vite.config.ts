@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { defineConfig, loadEnv } from 'vite';
 
-const PLACEHOLDER_DOMAIN = 'https://YOUR-DOMAIN.example';
+const DEFAULT_SITE_URL = 'https://overtimepaycalc.vercel.app';
 const ROOT_DIR = import.meta.dirname;
 
 function resolveConfiguredSiteUrl(mode: string): string {
@@ -13,7 +13,7 @@ function resolveConfiguredSiteUrl(mode: string): string {
   if (raw && /^https?:\/\//i.test(raw)) {
     return raw;
   }
-  return PLACEHOLDER_DOMAIN;
+  return DEFAULT_SITE_URL;
 }
 
 export default defineConfig(({ mode }) => {
@@ -23,14 +23,16 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      // Injects VITE_SITE_URL into HTML metadata and built robots.txt / sitemap.xml
+      // Injects custom VITE_SITE_URL into HTML metadata and built robots.txt / sitemap.xml if overridden
       {
         name: 'site-url-seo-transform',
         transformIndexHtml(html: string): string {
-          return html.split(PLACEHOLDER_DOMAIN).join(siteUrl);
+          return siteUrl === DEFAULT_SITE_URL
+            ? html
+            : html.split(DEFAULT_SITE_URL).join(siteUrl);
         },
         closeBundle(error?: Error): void {
-          if (error) {
+          if (error || siteUrl === DEFAULT_SITE_URL) {
             return;
           }
           const distDir = path.resolve(ROOT_DIR, 'dist');
@@ -38,7 +40,7 @@ export default defineConfig(({ mode }) => {
             const targetPath = path.join(distDir, fileName);
             if (fs.existsSync(targetPath)) {
               const content = fs.readFileSync(targetPath, 'utf8');
-              const updated = content.split(PLACEHOLDER_DOMAIN).join(siteUrl);
+              const updated = content.split(DEFAULT_SITE_URL).join(siteUrl);
               if (updated !== content) {
                 fs.writeFileSync(targetPath, updated, 'utf8');
               }

@@ -16,7 +16,7 @@ export interface RouteMeta {
   indexable: boolean;
 }
 
-export const PLACEHOLDER_SITE_URL = 'https://YOUR-DOMAIN.example';
+export const DEFAULT_SITE_URL = 'https://overtimepaycalc.vercel.app';
 
 export const PUBLIC_ROUTES: PublicRoute[] = [
   '/',
@@ -106,13 +106,10 @@ export function normalizeRoute(pathname: string): AppRoute {
   }
 }
 
-export function resolveSiteUrl(configuredUrl?: string, runtimeOrigin?: string): string {
+export function resolveSiteUrl(configuredUrl?: string, _runtimeOrigin?: string): string {
   const trimmed = (configuredUrl ?? '').trim().replace(/\/+$/, '');
-  if (trimmed && trimmed !== PLACEHOLDER_SITE_URL && /^https?:\/\//i.test(trimmed)) {
+  if (trimmed && /^https?:\/\//i.test(trimmed)) {
     return trimmed;
   }
-  if (runtimeOrigin && /^https?:\/\//i.test(runtimeOrigin)) {
-    return runtimeOrigin.replace(/\/+$/, '');
-  }
-  return PLACEHOLDER_SITE_URL;
+  return DEFAULT_SITE_URL;
 }
