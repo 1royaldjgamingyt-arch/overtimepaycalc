@@ -56,6 +56,18 @@ const FAQ_ITEMS: FaqItem[] = [
     answer:
       'No. Not every U.S. employee qualifies for overtime pay. Eligibility depends on whether your role is classified as nonexempt or exempt under federal FLSA criteria and state labor laws—factoring in job duties, salary basis, and specific industry exemptions. This calculator provides gross wage estimates only and cannot determine legal eligibility; confirm your status with HR, payroll, or official U.S. Department of Labor resources.',
   },
+  {
+    id: 'pto-holiday-overtime-count',
+    question: 'Do paid holidays or vacation days count toward 40 hours for overtime?',
+    answer:
+      'Under federal FLSA rules, only hours actually worked count toward the 40-hour overtime threshold. Paid vacation, sick leave, and unworked paid holidays generally do not count as hours worked for federal overtime unless your employer’s written policy or union agreement specifically counts them.',
+  },
+  {
+    id: 'biweekly-averaging-rules',
+    question: 'Can an employer average hours across a two-week biweekly pay period?',
+    answer:
+      'Under standard federal FLSA rules for covered nonexempt employees, each 7-day workweek is calculated independently and hours cannot be averaged across two weeks of a biweekly pay period. For example, working 46 hours in Week 1 and 34 hours in Week 2 still requires 6 hours of overtime pay for Week 1.',
+  },
 ];
 
 function FaqSectionComponent() {
@@ -69,11 +81,11 @@ function FaqSectionComponent() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="bg-white py-14 sm:py-16"
+      className="bg-slate-50/50 py-14 sm:py-16"
     >
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <div className="text-xs font-semibold text-blue-700">Guide · 08</div>
+          <div className="text-xs font-semibold text-blue-700">Section 10</div>
           <h2
             id="faq-heading"
             className="mt-2 font-display text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl [text-wrap:balance]"
@@ -81,12 +93,12 @@ function FaqSectionComponent() {
             Frequently Asked Questions
           </h2>
           <p className="mt-3 text-base leading-relaxed text-slate-600">
-            Clear, accurate answers to the most common U.S. overtime pay, time-and-a-half, and
-            payroll estimation questions.
+            Clear, accurate answers to the most common U.S. overtime pay, time-and-a-half,
+            biweekly scheduling, and payroll estimation questions.
           </p>
         </div>
 
-        <div className="mt-8 divide-y divide-slate-200 border-t border-b border-slate-200">
+        <div className="mt-8 divide-y divide-slate-200 border-t border-b border-slate-200 bg-white rounded-xl border px-5 sm:px-6">
           {FAQ_ITEMS.map((item) => {
             const isOpen = openId === item.id;
             return (

@@ -11,7 +11,7 @@ interface HeaderProps {
 
 const NAV_ITEMS: Array<{ label: string; route: AppRoute; hash?: string }> = [
   { label: 'Calculator', route: '/', hash: '#calculator' },
-  { label: 'How It Works', route: '/', hash: '#how-to-calculate' },
+  { label: 'Overtime Guide', route: '/', hash: '#complete-guide' },
   { label: 'Examples', route: '/', hash: '#examples' },
   { label: 'About', route: '/about' },
   { label: 'Contact', route: '/contact' },

@@ -7,8 +7,9 @@ import { trackCalculatorEvent, trackPageView } from './utils/analytics';
 import { calculateOvertimePay } from './utils/calculations';
 
 // Code-split below-the-fold home sections & secondary pages to keep initial JS minimal
-const SeoGuideSection = lazy(() => import('./components/SeoGuideSection'));
+const SeoGuideTopSection = lazy(() => import('./components/SeoGuideTopSection'));
 const SampleCalculationSection = lazy(() => import('./components/SampleCalculationSection'));
+const SeoGuideBottomSection = lazy(() => import('./components/SeoGuideBottomSection'));
 const FaqSection = lazy(() => import('./components/FaqSection'));
 const Footer = lazy(() => import('./components/Footer'));
 
@@ -370,15 +371,19 @@ export default function App() {
               activePresetNotice={activePresetNotice}
             />
 
-            <Suspense fallback={<SectionPlaceholder heightClass="min-h-[900px]" />}>
-              <SeoGuideSection />
+            <Suspense fallback={<SectionPlaceholder heightClass="min-h-[960px]" />}>
+              <SeoGuideTopSection />
             </Suspense>
 
-            <Suspense fallback={<SectionPlaceholder heightClass="min-h-[640px]" />}>
+            <Suspense fallback={<SectionPlaceholder heightClass="min-h-[680px]" />}>
               <SampleCalculationSection onLoadScenario={handleLoadScenario} />
             </Suspense>
 
-            <Suspense fallback={<SectionPlaceholder heightClass="min-h-[560px]" />}>
+            <Suspense fallback={<SectionPlaceholder heightClass="min-h-[960px]" />}>
+              <SeoGuideBottomSection />
+            </Suspense>
+
+            <Suspense fallback={<SectionPlaceholder heightClass="min-h-[600px]" />}>
               <FaqSection />
             </Suspense>
           </>
