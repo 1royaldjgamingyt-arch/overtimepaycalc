@@ -11,7 +11,7 @@ function resolveConfiguredSiteUrl(mode: string): string {
   const env = loadEnv(mode, ROOT_DIR, 'VITE_');
   const raw = (env.VITE_SITE_URL || process.env.VITE_SITE_URL || '').trim().replace(/\/+$/, '');
   if (raw && /^https?:\/\//i.test(raw)) {
-    return raw;
+    return raw.replace(/^http:\/\//i, 'https://');
   }
   return DEFAULT_SITE_URL;
 }

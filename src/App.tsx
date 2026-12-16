@@ -142,6 +142,35 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  // Support direct deep-link hash URLs (e.g. /#faq, /#examples) across lazy sections
+  useEffect(() => {
+    if (typeof window === 'undefined' || route !== '/' || !window.location.hash) {
+      return;
+    }
+    const targetId = window.location.hash.replace(/^#/, '');
+    if (!targetId) return;
+
+    let cancelled = false;
+    let timerId: number | null = null;
+    const scrollToHash = (attemptsLeft: number) => {
+      if (cancelled) return;
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'auto', block: 'start' });
+      } else if (attemptsLeft > 0) {
+        timerId = window.setTimeout(() => scrollToHash(attemptsLeft - 1), 80);
+      }
+    };
+    const rafId = window.requestAnimationFrame(() => scrollToHash(25));
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+      }
+    };
+  }, [route]);
+
   // Sync per-page SEO metadata, canonical URL, JSON-LD, and track GA4 page_view
   useEffect(() => {
     const meta = ROUTE_META[route];
@@ -372,7 +401,7 @@ export default function App() {
             />
 
             <Suspense fallback={<SectionPlaceholder heightClass="min-h-[960px]" />}>
-              <SeoGuideTopSection />
+              <SeoGuideTopSection onNavigate={handleNavigate} />
             </Suspense>
 
             <Suspense fallback={<SectionPlaceholder heightClass="min-h-[680px]" />}>
@@ -380,7 +409,7 @@ export default function App() {
             </Suspense>
 
             <Suspense fallback={<SectionPlaceholder heightClass="min-h-[960px]" />}>
-              <SeoGuideBottomSection />
+              <SeoGuideBottomSection onNavigate={handleNavigate} />
             </Suspense>
 
             <Suspense fallback={<SectionPlaceholder heightClass="min-h-[600px]" />}>

@@ -394,7 +394,7 @@ export function CalculatorSection({
                         <span className="block text-sm font-semibold leading-tight whitespace-nowrap">
                           {option.label}
                         </span>
-                        <span className="mt-0.5 block text-[11px] text-slate-500 whitespace-nowrap">
+                        <span className="mt-0.5 block text-xs text-slate-500 whitespace-nowrap">
                           {option.sub}
                         </span>
                       </button>
@@ -643,7 +643,7 @@ export function CalculatorSection({
                         <span className="text-xs font-medium text-slate-600">
                           Total Weekly Gross Pay
                         </span>
-                        <span className="text-[11px] font-medium text-slate-500">1 week</span>
+                        <span className="text-xs font-medium text-slate-500">1 week</span>
                       </div>
                       <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-navy-900">
                         {formatUSD(result.weeklyTotalGross)}
@@ -658,7 +658,7 @@ export function CalculatorSection({
                         <span className="text-xs font-medium text-slate-600">
                           Biweekly Gross Estimate
                         </span>
-                        <span className="text-[11px] font-medium text-slate-500">Weekly × 2</span>
+                        <span className="text-xs font-medium text-slate-500">Weekly × 2</span>
                       </div>
                       <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-navy-900">
                         {formatUSD(result.biweeklyTotalGross)}
@@ -673,7 +673,7 @@ export function CalculatorSection({
                         <span className="text-xs font-medium text-slate-600">
                           Monthly Gross Estimate
                         </span>
-                        <span className="text-[11px] font-medium text-slate-500">Weekly × 52 ÷ 12</span>
+                        <span className="text-xs font-medium text-slate-500">Weekly × 52 ÷ 12</span>
                       </div>
                       <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-navy-900">
                         {formatUSD(result.monthlyTotalGross)}
@@ -688,7 +688,7 @@ export function CalculatorSection({
                         <span className="text-xs font-medium text-slate-600">
                           Annual Gross Estimate
                         </span>
-                        <span className="text-[11px] font-medium text-slate-500">Weekly × 52</span>
+                        <span className="text-xs font-medium text-slate-500">Weekly × 52</span>
                       </div>
                       <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-navy-900">
                         {formatUSD(result.annualTotalGross)}
@@ -858,15 +858,26 @@ export function CalculatorSection({
                 </button>
               </div>
 
-              {/* Explicit Gross Pay vs Take-Home Pay Notice */}
-              <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-600">
-                <strong className="font-semibold text-navy-900">
-                  Gross Pay vs. Take-Home Pay:
-                </strong>{' '}
-                All results above show <strong>gross wages</strong> before payroll deductions.
-                These estimates do <em>not</em> subtract federal, state, or local income taxes,
-                Social Security and Medicare (FICA), health insurance, or retirement
-                contributions. Your actual take-home (net) paycheck will be lower.
+              {/* Explicit Gross Pay, Estimate Assumptions & Legal Notice */}
+              <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-600 space-y-1.5">
+                <p>
+                  <strong className="font-semibold text-navy-900">
+                    Gross Pay vs. Take-Home Pay:
+                  </strong>{' '}
+                  All results above show <strong>gross wages</strong> before payroll deductions.
+                  These estimates do <em>not</em> subtract federal, state, or local income taxes,
+                  Social Security and Medicare (FICA), health insurance, or retirement
+                  contributions. Your actual take-home (net) paycheck will be lower.
+                </p>
+                <p>
+                  <strong className="font-semibold text-navy-900">
+                    Estimate Assumptions &amp; Disclaimer:
+                  </strong>{' '}
+                  Biweekly (×2), monthly (×52 ÷ 12), and annual (×52) figures are projections
+                  assuming your entered weekly hours and rates remain consistent across a 52-week
+                  year. This tool is for informational estimation only and does not provide legal,
+                  tax, or payroll advice.
+                </p>
               </div>
             </div>
           </div>

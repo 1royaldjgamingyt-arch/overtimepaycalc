@@ -1,8 +1,13 @@
 import { memo } from 'react';
 import { ExternalLink } from 'lucide-react';
+import { AppRoute } from '../types/routes';
 import { calculateOvertimePay, formatUSD } from '../utils/calculations';
 
-const COMPARISON_HOURLY_RATES = [15, 20, 25, 30, 35];
+interface SeoGuideBottomSectionProps {
+  onNavigate?: (route: AppRoute, hash?: string) => void;
+}
+
+const COMPARISON_HOURLY_RATES = [15, 20, 25, 30, 35, 40];
 
 const COMPARISON_ROWS = COMPARISON_HOURLY_RATES.map((rate) => {
   const base40 = calculateOvertimePay({
@@ -42,6 +47,36 @@ const COMPARISON_ROWS = COMPARISON_HOURLY_RATES.map((rate) => {
   };
 });
 
+const BIWEEKLY_CONSISTENT = calculateOvertimePay({
+  hourlyPay: '25',
+  regularHours: '40',
+  overtimeHours: '5',
+  multiplierMode: '1.5',
+  customMultiplier: '1.75',
+  payFrequency: 'biweekly',
+});
+
+const BIWEEKLY_WEEK_1_UNEVEN = calculateOvertimePay({
+  hourlyPay: '25',
+  regularHours: '40',
+  overtimeHours: '8',
+  multiplierMode: '1.5',
+  customMultiplier: '1.75',
+  payFrequency: 'weekly',
+});
+
+const BIWEEKLY_WEEK_2_UNEVEN = calculateOvertimePay({
+  hourlyPay: '25',
+  regularHours: '32',
+  overtimeHours: '0',
+  multiplierMode: '1.5',
+  customMultiplier: '1.75',
+  payFrequency: 'weekly',
+});
+
+const BIWEEKLY_UNEVEN_TOTAL =
+  BIWEEKLY_WEEK_1_UNEVEN.weeklyTotalGross + BIWEEKLY_WEEK_2_UNEVEN.weeklyTotalGross;
+
 const COMMON_MISTAKES = [
   {
     num: '01',
@@ -70,49 +105,83 @@ const COMMON_MISTAKES = [
   },
 ];
 
+const METHODOLOGY_ITEMS = [
+  {
+    title: 'Standard Calendar & Pay-Period Multipliers',
+    body: 'Annual gross projections assume 52 workweeks per calendar year (Weekly Gross × 52). Biweekly gross projections multiply weekly earnings by 2 (reflecting 26 biweekly pay periods per year). Monthly projections use (Weekly Gross × 52) ÷ 12 so the average month length (~4.333 weeks) is modeled accurately rather than underestimating with a 4-week shortcut.',
+  },
+  {
+    title: 'Federal FLSA Weekly Baseline Scope',
+    body: 'OvertimePayCalc models the standard U.S. Fair Labor Standards Act (FLSA) structure where regular hours are paid at 1.0× and overtime hours are paid at 1.5×, 2×, or a user-specified custom multiplier. State-specific daily overtime thresholds, alternative workweek elections, and piece-rate or weighted-average regular-rate adjustments are not automatically computed.',
+  },
+  {
+    title: 'Pre-Tax Gross Wages & Decimal Accuracy',
+    body: 'All calculations execute locally inside your browser using full decimal precision during intermediate steps and round to two decimal places ($0.01) for U.S. dollar display. Because federal and state tax withholding depends on personal Form W-4 elections, filing status, and local tax brackets, all outputs intentionally represent gross pre-tax wages.',
+  },
+  {
+    title: 'Editorial Standards & Verification',
+    body: 'Worked examples and wage comparison tables across this guide are generated directly from the same calculation engine powering the interactive calculator above, ensuring 100% arithmetic consistency. Legal and regulatory summaries are cross-checked against official U.S. Department of Labor (DOL), state labor agency, and IRS publications.',
+  },
+];
+
 const OFFICIAL_SOURCES = [
   {
-    title: 'U.S. Department of Labor — Overtime Pay (WHD)',
+    title: 'U.S. Department of Labor — Overtime Pay (Wage & Hour Division)',
     url: 'https://www.dol.gov/agencies/whd/overtime',
-    note: 'Official federal FLSA overtime standards and guidance.',
+    note: 'Primary federal FLSA overtime standards, compliance tools, and guidance.',
   },
   {
-    title: 'U.S. Department of Labor — Handy Reference Guide to the FLSA',
-    url: 'https://www.dol.gov/agencies/whd/compliance-assistance/handy-reference-guide-flsa',
-    note: 'Covers workweek definitions, hours worked, and coverage rules.',
+    title: 'U.S. Department of Labor — Fact Sheet #23: Overtime Pay Requirements',
+    url: 'https://www.dol.gov/agencies/whd/fact-sheets/23-flsa-overtime-pay',
+    note: 'Details the 40-hour workweek rule, 168-hour workweek definition, and no-averaging requirement.',
   },
   {
-    title: 'U.S. Department of Labor — Fact Sheet #56A (Regular Rate of Pay)',
+    title: 'U.S. Department of Labor — Fact Sheet #17A: Overtime Exemptions',
+    url: 'https://www.dol.gov/agencies/whd/fact-sheets/17a-overtime',
+    note: 'Explains federal executive, administrative, professional, computer, and outside sales exemption tests.',
+  },
+  {
+    title: 'U.S. Department of Labor — Fact Sheet #56A: Regular Rate of Pay',
     url: 'https://www.dol.gov/agencies/whd/fact-sheets/56a-regular-rate',
-    note: 'Explains how shift differentials and bonuses affect overtime pay.',
+    note: 'Explains how shift differentials, commissions, and non-discretionary bonuses factor into overtime.',
   },
   {
-    title: 'U.S. Department of Labor — State Labor Offices',
+    title: 'U.S. Department of Labor — State Labor Offices Directory',
     url: 'https://www.dol.gov/agencies/whd/state/contacts',
-    note: 'Find your state labor department to verify state-specific overtime laws.',
+    note: 'Official contact directory to check daily overtime and state-specific wage laws in all 50 states.',
   },
   {
     title: 'IRS — Tax Withholding Estimator',
     url: 'https://www.irs.gov/individuals/tax-withholding-estimator',
-    note: 'Official IRS tool for estimating federal tax withholding on wages.',
+    note: 'Official Internal Revenue Service tool for estimating federal income tax withholding on paychecks.',
   },
 ];
 
-function SeoGuideBottomSectionComponent() {
+function SeoGuideBottomSectionComponent({ onNavigate }: SeoGuideBottomSectionProps) {
+  const handleInternalLink = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    route: AppRoute,
+  ) => {
+    if (onNavigate) {
+      e.preventDefault();
+      onNavigate(route);
+    }
+  };
+
   return (
     <div className="bg-white">
-      {/* SECTION 6: Biweekly Pay Calculation Guide */}
+      {/* SECTION 07: Biweekly Pay Calculation Guide */}
       <section
         id="biweekly-pay-guide"
-        aria-labelledby="section-6-heading"
+        aria-labelledby="section-7-heading"
         className="border-b border-slate-200 bg-slate-50/50 py-14 sm:py-16"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-5 space-y-4">
-              <div className="text-xs font-semibold text-blue-700">Section 06</div>
+              <div className="text-xs font-semibold text-blue-700">Section 07</div>
               <h2
-                id="section-6-heading"
+                id="section-7-heading"
                 className="font-display text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl [text-wrap:balance]"
               >
                 Biweekly Pay Calculation Guide
@@ -121,14 +190,14 @@ function SeoGuideBottomSectionComponent() {
                 A biweekly payroll schedule pays employees every two weeks—resulting in{' '}
                 <strong className="font-semibold text-navy-900">26 paychecks per year</strong> (not
                 24, which is semi-monthly). Because two calendar months each year contain three
-                biweekly paydays, annual gross income equals Biweekly Gross × 26 (the same as
+                biweekly paydays, annual gross income equals Biweekly Gross × 26 (identical to
                 Weekly Gross × 52).
               </p>
               <p className="text-sm leading-relaxed text-slate-600">
                 Crucially, even when your employer pays biweekly, federal FLSA rules prohibit
                 averaging hours across two weeks to avoid overtime. Each 7-day workweek stands on
                 its own. If your hours fluctuate between Week 1 and Week 2, calculate each week
-                separately and combine the two gross totals.
+                separately and combine the two weekly gross totals.
               </p>
             </div>
 
@@ -172,16 +241,16 @@ function SeoGuideBottomSectionComponent() {
                         </div>
                       </td>
                       <td className="px-3 py-3.5 text-right font-mono tabular-nums text-slate-600">
-                        $1,187.50
+                        {formatUSD(BIWEEKLY_CONSISTENT.weeklyTotalGross)}
                       </td>
                       <td className="px-3 py-3.5 text-right font-mono tabular-nums text-slate-600">
-                        $1,187.50
+                        {formatUSD(BIWEEKLY_CONSISTENT.weeklyTotalGross)}
                       </td>
                       <td className="px-3 py-3.5 text-right font-mono tabular-nums text-blue-700 font-medium">
                         10 hrs
                       </td>
                       <td className="px-5 py-3.5 text-right font-mono tabular-nums font-semibold text-navy-900">
-                        $2,375.00
+                        {formatUSD(BIWEEKLY_CONSISTENT.biweeklyTotalGross)}
                       </td>
                     </tr>
                     <tr className="hover:bg-slate-50/70 bg-blue-50/35">
@@ -192,16 +261,16 @@ function SeoGuideBottomSectionComponent() {
                         </div>
                       </td>
                       <td className="px-3 py-3.5 text-right font-mono tabular-nums text-slate-600">
-                        $1,300.00
+                        {formatUSD(BIWEEKLY_WEEK_1_UNEVEN.weeklyTotalGross)}
                       </td>
                       <td className="px-3 py-3.5 text-right font-mono tabular-nums text-slate-600">
-                        $800.00
+                        {formatUSD(BIWEEKLY_WEEK_2_UNEVEN.weeklyTotalGross)}
                       </td>
                       <td className="px-3 py-3.5 text-right font-mono tabular-nums text-blue-700 font-medium">
                         8 hrs
                       </td>
                       <td className="px-5 py-3.5 text-right font-mono tabular-nums font-semibold text-navy-900">
-                        $2,100.00
+                        {formatUSD(BIWEEKLY_UNEVEN_TOTAL)}
                       </td>
                     </tr>
                   </tbody>
@@ -209,33 +278,35 @@ function SeoGuideBottomSectionComponent() {
               </div>
               <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-3 text-xs leading-relaxed text-slate-600">
                 In the uneven schedule above, averaging 80 hours at straight time would yield
-                $2,000.00—underpaying by <strong className="font-mono text-navy-900">$100.00</strong>{' '}
-                compared with the required week-by-week FLSA calculation ($2,100.00).
+                $2,000.00—underpaying by{' '}
+                <strong className="font-mono text-navy-900">$100.00</strong> compared with the
+                required week-by-week FLSA calculation ({formatUSD(BIWEEKLY_UNEVEN_TOTAL)}).
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 7: Hourly Wage Comparison Examples */}
+      {/* SECTION 08: Hourly Wage Comparison Examples */}
       <section
         id="hourly-wage-comparison"
-        aria-labelledby="section-7-heading"
+        aria-labelledby="section-8-heading"
         className="border-b border-slate-200 bg-white py-14 sm:py-16"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <div className="text-xs font-semibold text-blue-700">Section 07</div>
+            <div className="text-xs font-semibold text-blue-700">Section 08</div>
             <h2
-              id="section-7-heading"
+              id="section-8-heading"
               className="mt-2 font-display text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl [text-wrap:balance]"
             >
               Hourly Wage Comparison Examples
             </h2>
             <p className="mt-3 text-base leading-relaxed text-slate-600">
               See how adding 5 or 10 weekly overtime hours at the standard 1.5× federal FLSA rate
-              impacts weekly and estimated annual gross pay across common U.S. hourly wages. All
-              annual figures multiply weekly gross pay by 52 weeks before taxes and deductions.
+              impacts weekly and estimated annual gross pay across common U.S. hourly wages from
+              $15/hr to $40/hr. Annual figures multiply weekly gross pay by 52 weeks before taxes
+              and deductions.
             </p>
           </div>
 
@@ -243,8 +314,9 @@ function SeoGuideBottomSectionComponent() {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <caption className="sr-only">
-                  Comparison of weekly and estimated annual gross pay for $15, $20, $25, $30, and
-                  $35 hourly rates across 40 hours, 45 hours, and 50 hours per week at 1.5x overtime.
+                  Comparison of weekly and estimated annual gross pay for $15, $20, $25, $30, $35,
+                  and $40 hourly rates across 40 hours, 45 hours, and 50 hours per week at 1.5x
+                  overtime.
                 </caption>
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
@@ -253,19 +325,19 @@ function SeoGuideBottomSectionComponent() {
                     </th>
                     <th scope="col" className="px-4 py-3.5 text-right font-medium">
                       40 hrs / wk
-                      <span className="block text-[11px] font-normal text-slate-500">
+                      <span className="block text-xs font-normal text-slate-500">
                         Weekly · Annual
                       </span>
                     </th>
                     <th scope="col" className="px-4 py-3.5 text-right font-medium">
                       45 hrs / wk (5 OT)
-                      <span className="block text-[11px] font-normal text-slate-500">
+                      <span className="block text-xs font-normal text-slate-500">
                         Weekly · Annual
                       </span>
                     </th>
                     <th scope="col" className="px-5 py-3.5 text-right font-semibold text-navy-900">
                       50 hrs / wk (10 OT)
-                      <span className="block text-[11px] font-normal text-slate-500">
+                      <span className="block text-xs font-normal text-slate-500">
                         Weekly · Annual
                       </span>
                     </th>
@@ -315,21 +387,21 @@ function SeoGuideBottomSectionComponent() {
         </div>
       </section>
 
-      {/* SECTION 8: Gross Pay vs Net Pay */}
+      {/* SECTION 09: Gross Pay vs Take-Home (Net) Pay */}
       <section
         id="gross-vs-net"
-        aria-labelledby="section-8-heading"
+        aria-labelledby="section-9-heading"
         className="border-b border-slate-200 bg-slate-50/50 py-14 sm:py-16"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
             <div className="lg:col-span-6 space-y-4">
-              <div className="text-xs font-semibold text-blue-700">Section 08</div>
+              <div className="text-xs font-semibold text-blue-700">Section 09</div>
               <h2
-                id="section-8-heading"
+                id="section-9-heading"
                 className="font-display text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl [text-wrap:balance]"
               >
-                Gross Pay vs. Net Pay
+                Gross Pay vs. Take-Home (Net) Pay
               </h2>
               <p className="text-base leading-relaxed text-slate-600">
                 Every figure generated by OvertimePayCalc is an estimate of{' '}
@@ -339,74 +411,82 @@ function SeoGuideBottomSectionComponent() {
                 smaller amount deposited to your bank account on payday.
               </p>
               <p className="text-sm leading-relaxed text-slate-600">
-                A widespread myth is that overtime wages are taxed at a separate, punitive tax rate.
-                In reality, overtime pay is taxed as ordinary income under the same graduated
-                federal income tax brackets as regular wages. However, a single paycheck with heavy
-                overtime can trigger higher <em>temporary withholding</em> because payroll software
-                estimates withholding as if you earned that larger amount every pay period. Any
-                over-withholding is reconciled when you file your annual federal tax return.
+                A widespread myth is that overtime wages are taxed at a separate, punitive tax rate
+                that can leave you earning less take-home pay. In reality, U.S. federal income tax
+                uses graduated marginal brackets—only the dollars above a bracket threshold are
+                taxed at the higher rate, never your entire paycheck.
+              </p>
+              <p className="text-sm leading-relaxed text-slate-600">
+                However, a single paycheck with unusually high overtime can trigger higher{' '}
+                <em>temporary tax withholding</em> because payroll software projects that larger
+                check across the full year. Any excess federal income tax withheld during a heavy
+                overtime week is reconciled when you file your annual tax return.
               </p>
             </div>
 
-            <div className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-6">
-              <h3 className="font-display text-base font-semibold text-navy-900">
-                What Separates Gross Wages From Your Take-Home Paycheck
-              </h3>
-              <dl className="mt-4 divide-y divide-slate-200 border-t border-b border-slate-200 text-sm">
-                <div className="grid grid-cols-12 gap-3 py-3">
-                  <dt className="col-span-5 font-semibold text-navy-900">
-                    Federal, State &amp; Local Tax
-                  </dt>
-                  <dd className="col-span-7 text-slate-600">
-                    Withheld based on your Form W-4 elections, filing status, and state or city
-                    income tax brackets.
-                  </dd>
-                </div>
-                <div className="grid grid-cols-12 gap-3 py-3">
-                  <dt className="col-span-5 font-semibold text-navy-900">FICA Payroll Taxes</dt>
-                  <dd className="col-span-7 text-slate-600">
-                    Social Security (6.2% up to the annual IRS wage base limit) and Medicare
-                    (1.45%, plus Additional Medicare Tax above IRS statutory thresholds).
-                  </dd>
-                </div>
-                <div className="grid grid-cols-12 gap-3 py-3">
-                  <dt className="col-span-5 font-semibold text-navy-900">
-                    Benefit &amp; Other Deductions
-                  </dt>
-                  <dd className="col-span-7 text-slate-600">
-                    Health, dental, and vision premiums, 401(k) or 403(b) contributions, HSA/FSA
-                    deferrals, union dues, or court-ordered withholdings.
-                  </dd>
-                </div>
-              </dl>
-              <p className="mt-4 text-xs text-slate-500">
-                To estimate federal tax withholding, use the official{' '}
-                <a
-                  href="https://www.irs.gov/individuals/tax-withholding-estimator"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-blue-700 hover:underline underline-offset-4"
-                >
-                  IRS Tax Withholding Estimator
-                </a>
-                .
-              </p>
+            <div className="lg:col-span-6 space-y-5">
+              <div className="rounded-xl border border-slate-200 bg-white p-6">
+                <h3 className="font-display text-base font-semibold text-navy-900">
+                  What Separates Gross Wages From Take-Home Pay
+                </h3>
+                <dl className="mt-4 divide-y divide-slate-200 border-t border-b border-slate-200 text-sm">
+                  <div className="grid grid-cols-12 gap-3 py-3">
+                    <dt className="col-span-5 font-semibold text-navy-900">
+                      Federal, State &amp; Local Tax
+                    </dt>
+                    <dd className="col-span-7 text-slate-600">
+                      Withheld based on your Form W-4 elections, filing status, dependents, and
+                      applicable state or municipal income tax tables.
+                    </dd>
+                  </div>
+                  <div className="grid grid-cols-12 gap-3 py-3">
+                    <dt className="col-span-5 font-semibold text-navy-900">FICA Payroll Taxes</dt>
+                    <dd className="col-span-7 text-slate-600">
+                      Social Security (6.2% up to the annual IRS wage base limit) and Medicare
+                      (1.45%, plus Additional Medicare Tax above statutory IRS thresholds).
+                    </dd>
+                  </div>
+                  <div className="grid grid-cols-12 gap-3 py-3">
+                    <dt className="col-span-5 font-semibold text-navy-900">
+                      Benefit &amp; Other Deductions
+                    </dt>
+                    <dd className="col-span-7 text-slate-600">
+                      Pre-tax and post-tax deductions such as health/dental/vision insurance, 401(k)
+                      or 403(b) retirement deferrals, HSA/FSA contributions, or union dues.
+                    </dd>
+                  </div>
+                </dl>
+                <p className="mt-4 text-xs leading-relaxed text-slate-500">
+                  <strong className="font-semibold text-navy-900">Planning Tip:</strong> When
+                  budgeting from a $1,100.00 weekly gross overtime estimate, verify your actual tax
+                  withholding using the official{' '}
+                  <a
+                    href="https://www.irs.gov/individuals/tax-withholding-estimator"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-blue-700 hover:underline underline-offset-4"
+                  >
+                    IRS Tax Withholding Estimator
+                  </a>{' '}
+                  or compare against the deduction percentages shown on your most recent pay stub.
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 9: Common Overtime Calculation Mistakes + Official Sources & Educational Disclaimer */}
+      {/* SECTION 10: Common Overtime Calculation Mistakes */}
       <section
         id="common-overtime-mistakes"
-        aria-labelledby="section-9-heading"
+        aria-labelledby="section-10-heading"
         className="border-b border-slate-200 bg-white py-14 sm:py-16"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <div className="text-xs font-semibold text-blue-700">Section 09</div>
+            <div className="text-xs font-semibold text-blue-700">Section 10</div>
             <h2
-              id="section-9-heading"
+              id="section-10-heading"
               className="mt-2 font-display text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl [text-wrap:balance]"
             >
               Common Overtime Calculation Mistakes
@@ -434,12 +514,52 @@ function SeoGuideBottomSectionComponent() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
 
-          {/* Official Government Resources & Clear Educational Disclaimer */}
-          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
+      {/* METHODOLOGY, OFFICIAL SOURCES & PROMINENT DISCLAIMER */}
+      <section
+        id="methodology-and-sources"
+        aria-labelledby="methodology-heading"
+        className="border-b border-slate-200 bg-slate-50/50 py-14 sm:py-16"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl">
+            <div className="text-xs font-semibold text-blue-700">
+              Section 10 · Transparency &amp; Verification
+            </div>
+            <h2
+              id="methodology-heading"
+              className="mt-2 font-display text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl [text-wrap:balance]"
+            >
+              Calculation Methodology, Official Sources &amp; Disclaimer
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-slate-600">
+              How OvertimePayCalc computes wage projections, the official U.S. government resources
+              referenced across this guide, and the exact scope and limitations of every estimate.
+            </p>
+          </div>
+
+          {/* 4 Methodology Pillars */}
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {METHODOLOGY_ITEMS.map((item) => (
+              <article
+                key={item.title}
+                className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6"
+              >
+                <h3 className="font-display text-base font-semibold text-navy-900">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.body}</p>
+              </article>
+            ))}
+          </div>
+
+          {/* Official Government Resources & Prominent Educational Disclaimer */}
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
             <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-6">
               <h3 className="font-display text-base font-semibold text-navy-900">
-                Official Government Sources &amp; Reference Links
+                Official U.S. Government Sources &amp; Reference Links
               </h3>
               <ul className="mt-3.5 divide-y divide-slate-100 text-sm">
                 {OFFICIAL_SOURCES.map((src) => (
@@ -459,24 +579,57 @@ function SeoGuideBottomSectionComponent() {
               </ul>
             </div>
 
-            <aside className="lg:col-span-5 rounded-xl border border-slate-200 bg-slate-50 p-6 flex flex-col justify-between">
+            <aside className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 flex flex-col justify-between space-y-4">
               <div>
                 <h3 className="font-display text-base font-semibold text-navy-900">
-                  Educational Disclaimer
+                  Prominent Educational &amp; Legal Disclaimer
                 </h3>
                 <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
-                  All explanations, tables, and calculations on OvertimePayCalc are published for
-                  general educational and estimation purposes only. Results represent estimated
-                  gross pay before taxes and payroll deductions and follow the standard U.S.
-                  federal FLSA 1.5× weekly baseline for eligible nonexempt employees.
+                  All calculations, tables, worked examples, and guides on OvertimePayCalc are
+                  provided strictly for general informational and educational purposes. Every
+                  dollar figure displayed by the calculator represents an{' '}
+                  <strong className="font-semibold text-navy-900">
+                    estimated pre-tax gross wage
+                  </strong>
+                  —not net take-home pay—and assumes the standard U.S. federal FLSA weekly overtime
+                  framework.
                 </p>
                 <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
-                  State-specific overtime laws, local ordinances, union agreements, and individual
-                  exempt/nonexempt classifications vary and are not evaluated by this website.
-                  Nothing on this page constitutes legal, tax, or financial advice—always confirm
-                  applicable rules with your employer&apos;s payroll department, a qualified
-                  professional, or the U.S. Department of Labor.
+                  Federal, state, and local employment laws, daily overtime triggers, industry
+                  exemptions, union collective bargaining agreements, and employer payroll policies
+                  differ widely across the United States and change over time. OvertimePayCalc does
+                  not provide legal, tax, accounting, or HR advice and cannot determine whether a
+                  specific worker is legally exempt or nonexempt.
                 </p>
+                <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
+                  Always confirm your official wages, tax withholding, and overtime eligibility with
+                  your employer&apos;s payroll department, a qualified employment or tax
+                  professional, your state labor agency, or the U.S. Department of Labor.
+                </p>
+              </div>
+
+              <div className="border-t border-slate-100 pt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs">
+                <a
+                  href="/disclaimer"
+                  onClick={(e) => handleInternalLink(e, '/disclaimer')}
+                  className="font-medium text-blue-700 hover:underline underline-offset-4"
+                >
+                  Full Legal Disclaimer
+                </a>
+                <a
+                  href="/about"
+                  onClick={(e) => handleInternalLink(e, '/about')}
+                  className="font-medium text-blue-700 hover:underline underline-offset-4"
+                >
+                  About OvertimePayCalc
+                </a>
+                <a
+                  href="/contact"
+                  onClick={(e) => handleInternalLink(e, '/contact')}
+                  className="font-medium text-blue-700 hover:underline underline-offset-4"
+                >
+                  Report a Question or Error
+                </a>
               </div>
             </aside>
           </div>

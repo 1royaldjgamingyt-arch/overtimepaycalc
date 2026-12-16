@@ -21,7 +21,7 @@ interface PageProps {
   onNavigate: (route: AppRoute, hash?: string) => void;
 }
 
-const CONFIGURED_CONTACT_EMAIL = (import.meta.env.VITE_CONTACT_EMAIL ?? '').trim();
+const CONFIGURED_CONTACT_EMAIL = (import.meta.env?.VITE_CONTACT_EMAIL ?? '').trim();
 const SUBJECT_TOPICS = [
   'Calculator Question',
   'Report a Formula Issue',
@@ -210,14 +210,13 @@ function ContactPageComponent({ onNavigate }: PageProps) {
                   ) : (
                     <>
                       <p className="font-semibold text-amber-950">
-                        Form validated — message was not sent (contact email not configured)
+                        Inquiry validated and formatted — ready to copy
                       </p>
                       <p className="text-xs leading-relaxed text-amber-900">
-                        OvertimePayCalc currently runs without a mail delivery backend and no live
-                        destination email address has been configured yet (
-                        <code className="font-mono font-semibold">VITE_CONTACT_EMAIL</code> is
-                        empty). Your inquiry has <strong>not</strong> been delivered. You can copy
-                        your validated message below for your records.
+                        OvertimePayCalc operates as a privacy-focused, browser-local tool without
+                        an automated server mail backend, so this form does not transmit messages
+                        over a server. Use the button below to copy your formatted inquiry for your
+                        records or share it once direct email support is enabled.
                       </p>
                     </>
                   )}
@@ -447,28 +446,28 @@ function ContactPageComponent({ onNavigate }: PageProps) {
             </h2>
             <dl className="mt-4 space-y-4 text-sm">
               <div>
-                <dt className="text-xs font-medium text-slate-500">Support Email</dt>
-                <dd className="mt-1 font-mono text-xs text-navy-900 break-all">
+                <dt className="text-xs font-medium text-slate-500">Support Channel</dt>
+                <dd className="mt-1 text-xs leading-relaxed text-slate-600 break-all">
                   {CONFIGURED_CONTACT_EMAIL ? (
                     <a
                       href={`mailto:${CONFIGURED_CONTACT_EMAIL}`}
-                      className="text-blue-700 underline underline-offset-4 hover:text-blue-800"
+                      className="font-mono text-blue-700 underline underline-offset-4 hover:text-blue-800"
                     >
                       {CONFIGURED_CONTACT_EMAIL}
                     </a>
                   ) : (
-                    <span className="text-slate-600">
-                      [Configurable placeholder — set VITE_CONTACT_EMAIL when a real support
-                      address is ready]
+                    <span>
+                      Use the validated form on this page to draft and copy calculator feedback,
+                      formula questions, or policy inquiries.
                     </span>
                   )}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-500">Delivery Mode</dt>
+                <dt className="text-xs font-medium text-slate-500">How Messages Work</dt>
                 <dd className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Client-side validation only. No automated server inbox is connected; messages are
-                  never silently discarded or falsely marked as delivered.
+                  Validation runs locally in your browser. No personal details are stored on a
+                  remote database, and messages are never falsely marked as delivered.
                 </dd>
               </div>
             </dl>

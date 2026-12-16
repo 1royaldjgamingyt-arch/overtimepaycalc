@@ -6,7 +6,7 @@ interface PageProps {
   onNavigate: (route: AppRoute, hash?: string) => void;
 }
 
-const CONFIGURED_CONTACT_EMAIL = (import.meta.env.VITE_CONTACT_EMAIL ?? '').trim();
+const CONFIGURED_CONTACT_EMAIL = (import.meta.env?.VITE_CONTACT_EMAIL ?? '').trim();
 
 function PrivacyPolicyPageComponent({ onNavigate }: PageProps) {
   return (
@@ -76,15 +76,16 @@ function PrivacyPolicyPageComponent({ onNavigate }: PageProps) {
           3. Google AdSense Advertising
         </h2>
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm leading-relaxed text-slate-600">
-          <strong className="font-semibold text-navy-900">Current Status:</strong> Google AdSense
-          advertising is <strong className="font-semibold text-navy-900">not currently active</strong>{' '}
-          on OvertimePayCalc. No Google AdSense scripts or ad units are loaded until explicitly
-          configured and enabled by the site publisher.
+          <strong className="font-semibold text-navy-900">Advertising Status:</strong>{' '}
+          OvertimePayCalc includes Google AdSense site verification metadata, and display
+          advertisements are shown only when approved and enabled by the publisher. Any future
+          advertisements are kept strictly separate from calculator input fields, buttons, and
+          wage output controls to prevent accidental clicks.
         </div>
         <p className="text-base leading-relaxed text-slate-600">
-          If Google AdSense is configured and enabled in the future to help keep this calculator
-          free, Google may display advertisements on pages of OvertimePayCalc in compliance with
-          Google Publisher Policies and applicable privacy regulations.
+          When Google AdSense advertising is enabled to help keep this calculator free, Google may
+          display advertisements on pages of OvertimePayCalc in compliance with Google Publisher
+          Policies and applicable privacy regulations.
         </p>
       </section>
 
@@ -120,9 +121,34 @@ function PrivacyPolicyPageComponent({ onNavigate }: PageProps) {
         </p>
         <p className="text-base leading-relaxed text-slate-600">
           When Google advertising is active, users may opt out of personalized advertising by
-          visiting Google&apos;s Ads Settings (myadcenter.google.com) or by visiting an industry
-          opt-out portal such as the Digital Advertising Alliance (aboutads.info) or Network
-          Advertising Initiative (optout.networkadvertising.org).
+          visiting{' '}
+          <a
+            href="https://myadcenter.google.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-blue-700 underline underline-offset-4 hover:text-blue-800"
+          >
+            Google Ads Settings
+          </a>{' '}
+          or by visiting an industry opt-out portal such as the{' '}
+          <a
+            href="https://optout.aboutads.info/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-blue-700 underline underline-offset-4 hover:text-blue-800"
+          >
+            Digital Advertising Alliance
+          </a>{' '}
+          or{' '}
+          <a
+            href="https://optout.networkadvertising.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-blue-700 underline underline-offset-4 hover:text-blue-800"
+          >
+            Network Advertising Initiative
+          </a>
+          .
         </p>
       </section>
 
@@ -181,21 +207,17 @@ function PrivacyPolicyPageComponent({ onNavigate }: PageProps) {
           </a>{' '}
           page.
         </p>
-        <p className="text-sm text-slate-600">
-          <strong className="font-semibold text-navy-900">Configured Contact Email:</strong>{' '}
-          {CONFIGURED_CONTACT_EMAIL ? (
+        {CONFIGURED_CONTACT_EMAIL && (
+          <p className="text-sm text-slate-600">
+            <strong className="font-semibold text-navy-900">Direct Contact Email:</strong>{' '}
             <a
               href={`mailto:${CONFIGURED_CONTACT_EMAIL}`}
               className="font-mono text-blue-700 underline underline-offset-4 hover:text-blue-800"
             >
               {CONFIGURED_CONTACT_EMAIL}
             </a>
-          ) : (
-            <span className="font-mono text-slate-500">
-              [Contact email not yet configured — set VITE_CONTACT_EMAIL]
-            </span>
-          )}
-        </p>
+          </p>
+        )}
       </section>
     </PageShell>
   );

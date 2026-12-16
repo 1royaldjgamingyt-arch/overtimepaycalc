@@ -48,7 +48,7 @@ export const ROUTE_META: Record<AppRoute, RouteMeta> = {
     path: '/privacy-policy',
     title: 'Privacy Policy – OvertimePayCalc',
     description:
-      'Read the OvertimePayCalc Privacy Policy detailing browser-local calculations, cookies, future Google AdSense disclosures, data security, and privacy rights.',
+      'Read the OvertimePayCalc Privacy Policy covering browser-local wage calculations, analytics cookies, Google AdSense disclosures, security, and user rights.',
     breadcrumbLabel: 'Privacy Policy',
     indexable: true,
   },
@@ -72,7 +72,7 @@ export const ROUTE_META: Record<AppRoute, RouteMeta> = {
     path: '/contact',
     title: 'Contact Us – OvertimePayCalc',
     description:
-      'Contact OvertimePayCalc with calculator questions, feedback, or corrections using our validated inquiry form and configurable support email details.',
+      'Contact OvertimePayCalc with overtime calculator questions, formula feedback, or policy inquiries using our validated contact form and support details.',
     breadcrumbLabel: 'Contact Us',
     indexable: true,
   },
@@ -87,7 +87,7 @@ export const ROUTE_META: Record<AppRoute, RouteMeta> = {
 };
 
 export function normalizeRoute(pathname: string): AppRoute {
-  const cleaned = pathname.replace(/\/+$/, '') || '/';
+  const cleaned = pathname.trim().toLowerCase().replace(/\/+$/, '') || '/';
   switch (cleaned) {
     case '/':
       return '/';
@@ -109,7 +109,7 @@ export function normalizeRoute(pathname: string): AppRoute {
 export function resolveSiteUrl(configuredUrl?: string, _runtimeOrigin?: string): string {
   const trimmed = (configuredUrl ?? '').trim().replace(/\/+$/, '');
   if (trimmed && /^https?:\/\//i.test(trimmed)) {
-    return trimmed;
+    return trimmed.replace(/^http:\/\//i, 'https://');
   }
   return DEFAULT_SITE_URL;
 }

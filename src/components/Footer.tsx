@@ -9,12 +9,12 @@ interface FooterProps {
 const GUIDE_LINKS: Array<{ label: string; route: AppRoute; hash: string }> = [
   { label: 'Overtime Calculator', route: '/', hash: '#calculator' },
   { label: 'Complete Overtime Guide', route: '/', hash: '#complete-guide' },
+  { label: 'Calculator Formulas', route: '/', hash: '#calculator-formulas' },
   { label: 'Federal Overtime Rules', route: '/', hash: '#federal-overtime-rules' },
-  { label: 'Time and a Half', route: '/', hash: '#time-and-a-half' },
-  { label: 'Double-Time Pay', route: '/', hash: '#double-time-pay' },
+  { label: 'State Overtime Rules', route: '/', hash: '#state-overtime-rules' },
   { label: 'Calculation Examples', route: '/', hash: '#examples' },
-  { label: 'Biweekly Pay Guide', route: '/', hash: '#biweekly-pay-guide' },
-  { label: 'FAQ', route: '/', hash: '#faq' },
+  { label: 'Methodology & Sources', route: '/', hash: '#methodology-and-sources' },
+  { label: 'FAQ (20 Answers)', route: '/', hash: '#faq' },
 ];
 
 const LEGAL_AND_COMPANY_LINKS: Array<{ label: string; route: AppRoute }> = [

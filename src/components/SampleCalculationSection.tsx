@@ -21,12 +21,71 @@ const DECIMAL_EXAMPLE_INPUTS: CalculatorInputs = {
   payFrequency: 'weekly',
 };
 
+const BIWEEKLY_RN_EXAMPLE_INPUTS: CalculatorInputs = {
+  hourlyPay: '42.00',
+  regularHours: '40',
+  overtimeHours: '6',
+  multiplierMode: '1.5',
+  customMultiplier: '1.75',
+  payFrequency: 'biweekly',
+};
+
+const DOUBLE_TIME_EXAMPLE_INPUTS: CalculatorInputs = {
+  hourlyPay: '34.00',
+  regularHours: '40',
+  overtimeHours: '8',
+  multiplierMode: '2',
+  customMultiplier: '1.75',
+  payFrequency: 'weekly',
+};
+
 function SampleCalculationSectionComponent({
   onLoadScenario,
 }: SampleCalculationSectionProps) {
   const featuredScenario: SampleScenario = SAMPLE_SCENARIOS[0];
   const featuredResult = calculateOvertimePay(featuredScenario.inputs);
   const decimalResult = calculateOvertimePay(DECIMAL_EXAMPLE_INPUTS);
+  const rnResult = calculateOvertimePay(BIWEEKLY_RN_EXAMPLE_INPUTS);
+  const doubleTimeResult = calculateOvertimePay(DOUBLE_TIME_EXAMPLE_INPUTS);
+
+  const secondaryExamples = [
+    {
+      id: 'example-b',
+      badge: 'Example B · Decimal Wage & Fractional Hours',
+      title: '$22.50/hr · 40 Regular + 6.5 Overtime Hours (1.5×)',
+      roleContext: 'Warehouse Logistics Coordinator · Weekly Payroll',
+      inputs: DECIMAL_EXAMPLE_INPUTS,
+      result: decimalResult,
+      buttonLabel: 'Load Decimal Example',
+      notice:
+        'Loaded decimal shift example ($22.50/hr, 40 reg + 6.5 OT hrs at 1.5x) into calculator.',
+      walkthrough: `Regular pay is $22.50 × 40 = ${formatUSD(decimalResult.weeklyRegularPay)}. The 1.5× overtime rate is ${formatUSD(decimalResult.overtimeHourlyRate)}/hr, producing ${formatUSD(decimalResult.weeklyOvertimePay)} for 6.5 overtime hours and ${formatUSD(decimalResult.weeklyTotalGross)} in weekly gross pay.`,
+    },
+    {
+      id: 'example-c',
+      badge: 'Example C · Biweekly Healthcare Shift',
+      title: '$42.00/hr · 40 Regular + 6 Overtime Hours (1.5×)',
+      roleContext: 'Hospital Registered Nurse · Biweekly Payroll (26 Paychecks/Yr)',
+      inputs: BIWEEKLY_RN_EXAMPLE_INPUTS,
+      result: rnResult,
+      buttonLabel: 'Load Biweekly RN Example',
+      notice:
+        'Loaded biweekly RN example ($42.00/hr, 40 reg + 6 OT hrs at 1.5x, Biweekly) into calculator.',
+      walkthrough: `Weekly regular pay is $42.00 × 40 = ${formatUSD(rnResult.weeklyRegularPay)}. At 1.5× (${formatUSD(rnResult.overtimeHourlyRate)}/hr), 6 overtime hours add ${formatUSD(rnResult.weeklyOvertimePay)} per week—totaling ${formatUSD(rnResult.weeklyTotalGross)} weekly or ${formatUSD(rnResult.biweeklyTotalGross)} per biweekly paycheck.`,
+    },
+    {
+      id: 'example-d',
+      badge: 'Example D · Double-Time Holiday Shift',
+      title: '$34.00/hr · 40 Regular + 8 Holiday Hours (2×)',
+      roleContext: 'Industrial Maintenance Technician · 2× Holiday Policy',
+      inputs: DOUBLE_TIME_EXAMPLE_INPUTS,
+      result: doubleTimeResult,
+      buttonLabel: 'Load Double-Time Example',
+      notice:
+        'Loaded double-time holiday example ($34.00/hr, 40 reg + 8 OT hrs at 2x) into calculator.',
+      walkthrough: `Regular pay is $34.00 × 40 = ${formatUSD(doubleTimeResult.weeklyRegularPay)}. Under a 2× double-time rate (${formatUSD(doubleTimeResult.overtimeHourlyRate)}/hr), an 8-hour holiday shift adds ${formatUSD(doubleTimeResult.weeklyOvertimePay)}, bringing total weekly gross pay to ${formatUSD(doubleTimeResult.weeklyTotalGross)}.`,
+    },
+  ];
 
   return (
     <section
@@ -37,17 +96,17 @@ function SampleCalculationSectionComponent({
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <div className="text-xs font-semibold text-blue-700">Section 05</div>
+            <div className="text-xs font-semibold text-blue-700">Section 06</div>
             <h2
               id="examples-heading"
               className="mt-2 font-display text-2xl font-bold tracking-tight text-navy-900 sm:text-3xl [text-wrap:balance]"
             >
-              Weekly Overtime Calculation Examples
+              Realistic Overtime Calculation Examples
             </h2>
             <p className="mt-3 text-base leading-relaxed text-slate-600">
-              Walk through two complete weekly overtime calculations step by step—one standard
-              whole-dollar example and one decimal-hour shift—or load any scenario straight into
-              the calculator.
+              Walk through four realistic U.S. hourly wage examples step by step—covering whole
+              dollars, decimal shifts, biweekly healthcare paychecks, and double-time holiday
+              schedules—or load any scenario straight into the calculator.
             </p>
           </div>
 
@@ -71,8 +130,11 @@ function SampleCalculationSectionComponent({
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             {/* Step-by-step arithmetic */}
             <div className="lg:col-span-7">
-              <h3 className="font-display text-base font-semibold text-navy-900">
-                Example A: $20.00/hr · 40 Regular + 10 Overtime Hours (1.5×)
+              <div className="text-xs font-semibold text-blue-700">
+                Example A · Standard 50-Hour Workweek
+              </div>
+              <h3 className="mt-1 font-display text-base font-semibold text-navy-900">
+                $20.00/hr · 40 Regular + 10 Overtime Hours (1.5×)
               </h3>
               <ol className="mt-4 divide-y divide-slate-200 border-t border-b border-slate-200 text-sm">
                 <li className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-center sm:justify-between">
@@ -178,54 +240,65 @@ function SampleCalculationSectionComponent({
           </div>
         </article>
 
-        {/* Example B: Decimal Wage & Fractional Overtime Hours */}
-        <article className="mt-6 rounded-xl border border-slate-200 bg-slate-50/70 p-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h3 className="font-display text-base font-semibold text-navy-900">
-                Example B: Decimal Wage &amp; Fractional Hours ($22.50/hr · 40 Reg + 6.5 OT @ 1.5×)
-              </h3>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                Regular pay is{' '}
-                <span className="font-mono font-medium text-navy-900">
-                  $22.50 × 40 = {formatUSD(decimalResult.weeklyRegularPay)}
-                </span>
-                . The 1.5× overtime rate is{' '}
-                <span className="font-mono font-medium text-blue-700">
-                  {formatUSD(decimalResult.overtimeHourlyRate)}/hr
-                </span>{' '}
-                ($22.50 × 1.5), producing{' '}
-                <span className="font-mono font-medium text-blue-700">
-                  {formatUSD(decimalResult.weeklyOvertimePay)}
-                </span>{' '}
-                for 6.5 overtime hours and{' '}
-                <span className="font-mono font-semibold text-navy-900">
-                  {formatUSD(decimalResult.weeklyTotalGross)}
-                </span>{' '}
-                in weekly gross pay ({formatUSD(decimalResult.annualTotalGross)} estimated annual
-                gross).
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                onLoadScenario(
-                  DECIMAL_EXAMPLE_INPUTS,
-                  'Loaded decimal shift example ($22.50/hr, 40 reg + 6.5 OT hrs at 1.5x) into calculator.',
-                )
-              }
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-navy-900 transition-colors hover:bg-slate-50 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+        {/* Examples B, C, and D: Realistic Step-by-Step Scenarios */}
+        <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
+          {secondaryExamples.map((example) => (
+            <article
+              key={example.id}
+              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6"
             >
-              <span>Load Decimal Example</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
-        </article>
+              <div>
+                <div className="text-xs font-semibold text-blue-700">{example.badge}</div>
+                <h3 className="mt-1.5 font-display text-base font-semibold text-navy-900">
+                  {example.title}
+                </h3>
+                <p className="mt-1 text-xs text-slate-500">{example.roleContext}</p>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600">{example.walkthrough}</p>
+
+                <dl className="mt-4 divide-y divide-slate-200/80 border-t border-b border-slate-200 text-xs">
+                  <div className="flex items-baseline justify-between py-2">
+                    <dt className="text-slate-600">Weekly Gross</dt>
+                    <dd className="font-mono font-semibold tabular-nums text-navy-900">
+                      {formatUSD(example.result.weeklyTotalGross)}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between py-2">
+                    <dt className="text-slate-600">Biweekly Estimate</dt>
+                    <dd className="font-mono font-semibold tabular-nums text-navy-900">
+                      {formatUSD(example.result.biweeklyTotalGross)}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between py-2">
+                    <dt className="text-slate-600">Monthly Estimate</dt>
+                    <dd className="font-mono font-semibold tabular-nums text-navy-900">
+                      {formatUSD(example.result.monthlyTotalGross)}
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between py-2">
+                    <dt className="font-medium text-navy-900">Annual Estimate</dt>
+                    <dd className="font-mono font-bold tabular-nums text-blue-700">
+                      {formatUSD(example.result.annualTotalGross)}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onLoadScenario(example.inputs, example.notice)}
+                className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-navy-900 transition-colors hover:bg-slate-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              >
+                <span>{example.buttonLabel}</span>
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </article>
+          ))}
+        </div>
 
         {/* Additional One-Click Interactive Presets */}
         <div className="mt-8">
           <h3 className="text-sm font-semibold text-navy-900">
-            Load Another Overtime Scenario Into the Calculator
+            Quick-Load Preset Schedules Into the Calculator
           </h3>
           <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
             {SAMPLE_SCENARIOS.map((scenario) => {
